@@ -1,0 +1,26 @@
+# Local PostgreSQL instance for upi-reconciler.
+# Usage:
+#   docker compose up -d
+#   DATABASE_URL="postgres://upi:upi@localhost:5432/upi_reconciler?sslmode=disable" go run ./cmd/api
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: upi-reconciler-postgres
+    environment:
+      POSTGRES_USER: upi
+      POSTGRES_PASSWORD: upi
+      POSTGRES_DB: upi_reconciler
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U upi -d upi_reconciler"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
